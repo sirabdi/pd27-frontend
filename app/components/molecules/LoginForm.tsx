@@ -5,7 +5,7 @@ import { Button, Input, Checkbox } from '@/app/components/atoms';
 import { loginSchema, type LoginFormData } from '@/dto/auth.dto';
 
 export interface LoginFormProps {
-  onSubmit: (data: LoginFormData) => void | Promise<void>;
+  onSubmit: (payload: FormData) => void | Promise<void>;
   isLoading?: boolean;
   error?: string;
   className?: string;
@@ -17,7 +17,7 @@ const LoginForm: React.FC<LoginFormProps> = ({
   error,
   className = '',
 }) => {
-  const [username, setUsername] = useState('');
+  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [rememberMe, setRememberMe] = useState(false);
   const [errors, setErrors] = useState<
@@ -26,7 +26,7 @@ const LoginForm: React.FC<LoginFormProps> = ({
 
   const validate = (): boolean => {
     const result = loginSchema.safeParse({
-      username,
+      email,
       password,
       rememberMe,
     });
@@ -46,18 +46,17 @@ const LoginForm: React.FC<LoginFormProps> = ({
     return true;
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-
-    if (!validate()) {
-      return;
-    }
-
-    await onSubmit({ username, password, rememberMe });
-  };
-
   return (
-    <form onSubmit={handleSubmit} className={`space-y-4 ${className}`}>
+    <form
+      action={async formData => {
+        // client-side validation before server action runs
+        if (!validate()) return;
+
+        // submit to server action
+        await onSubmit(formData);
+      }}
+      className={`space-y-4 ${className}`}
+    >
       {error && (
         <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-md text-sm">
           {error}
@@ -65,45 +64,47 @@ const LoginForm: React.FC<LoginFormProps> = ({
       )}
 
       <Input
-        label="Username"
-        type="text"
-        placeholder="Enter your username"
-        value={username}
-        onChange={e => setUsername(e.target.value)}
-        error={errors.username}
+        name="email"
         fullWidth
+        type="text"
+        value={email}
         disabled={isLoading}
-        autoComplete="username"
+        autoComplete="email"
+        error={errors.email}
+        placeholder="Enter your email"
+        onChange={e => setEmail(e.target.value)}
       />
 
       <Input
-        label="Password"
-        type="password"
-        placeholder="Enter your password"
-        value={password}
-        onChange={e => setPassword(e.target.value)}
-        error={errors.password}
+        name="password"
         fullWidth
+        type="password"
+        value={password}
         disabled={isLoading}
+        error={errors.password}
         autoComplete="current-password"
+        placeholder="Enter your password"
+        onChange={e => setPassword(e.target.value)}
       />
 
       <Checkbox
         label="Remember me"
         checked={rememberMe}
-        onChange={e => setRememberMe(e.target.checked)}
         disabled={isLoading}
+        labelClassName="text-white"
+        onCheckedChange={checked => setRememberMe(!!checked)}
       />
 
       <Button
+        size="sm"
+        fullWidth
         type="submit"
         variant="primary"
-        size="md"
-        fullWidth
-        isLoading={isLoading}
         disabled={isLoading}
+        isLoading={isLoading}
+        className="font-bold"
       >
-        {isLoading ? 'Logging in...' : 'Login'}
+        {isLoading ? 'LOGGING IN...' : 'LOGIN'}
       </Button>
     </form>
   );

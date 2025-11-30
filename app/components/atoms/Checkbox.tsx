@@ -1,49 +1,71 @@
-import React from 'react';
+import * as React from 'react';
+import * as CheckboxPrimitive from '@radix-ui/react-checkbox';
+import { Check } from 'lucide-react';
 
-export interface CheckboxProps extends Omit<
-  React.InputHTMLAttributes<HTMLInputElement>,
-  'type'
+import { cn } from '@/lib/utils';
+
+export interface CheckboxProps extends React.ComponentPropsWithoutRef<
+  typeof CheckboxPrimitive.Root
 > {
   label?: string;
   helperText?: string;
   error?: string;
+  labelClassName?: string;
 }
 
-const Checkbox = React.forwardRef<HTMLInputElement, CheckboxProps>(
+const Checkbox = React.forwardRef<
+  React.ElementRef<typeof CheckboxPrimitive.Root>,
+  CheckboxProps
+>(
   (
-    { label, helperText, error, className = '', id, disabled, ...props },
+    {
+      className,
+      label,
+      helperText,
+      error,
+      labelClassName,
+      id,
+      disabled,
+      ...props
+    },
     ref
   ) => {
-    const checkboxId =
-      id || `checkbox-${Math.random().toString(36).substr(2, 9)}`;
+    const generatedId = React.useId();
+    const checkboxId = id || generatedId;
     const hasError = !!error;
-
-    const baseStyles =
-      'h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-2 focus:ring-blue-500 focus:ring-offset-0 transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-50';
-
-    const errorStyles = hasError ? 'border-red-500' : '';
 
     return (
       <div className="flex items-start">
         <div className="flex items-center h-5">
-          <input
+          <CheckboxPrimitive.Root
             ref={ref}
-            type="checkbox"
             id={checkboxId}
-            className={`${baseStyles} ${errorStyles} ${className}`}
+            className={cn(
+              'peer h-4 w-4 shrink-0 rounded-sm border border-primary ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 data-[state=checked]:bg-blue-600 data-[state=checked]:text-primary-foreground',
+              hasError && 'border-red-500',
+              className
+            )}
             disabled={disabled}
             {...props}
-          />
+          >
+            <CheckboxPrimitive.Indicator
+              className={cn('flex items-center justify-center text-current')}
+            >
+              <Check className="h-4 w-4 text-white" />
+            </CheckboxPrimitive.Indicator>
+          </CheckboxPrimitive.Root>
         </div>
         {label && (
           <div className="ml-3 text-sm">
             <label
               htmlFor={checkboxId}
-              className={`font-medium ${
+              className={cn(
+                'font-medium',
                 disabled
                   ? 'text-gray-400 cursor-not-allowed'
-                  : 'text-gray-700 cursor-pointer'
-              }`}
+                  : 'text-gray-700 cursor-pointer',
+                labelClassName
+              )}
             >
               {label}
             </label>
@@ -62,6 +84,6 @@ const Checkbox = React.forwardRef<HTMLInputElement, CheckboxProps>(
   }
 );
 
-Checkbox.displayName = 'Checkbox';
+Checkbox.displayName = CheckboxPrimitive.Root.displayName;
 
 export default Checkbox;

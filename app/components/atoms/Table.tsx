@@ -1,142 +1,117 @@
-import React from 'react';
+import * as React from 'react';
 
-// Table Root Component
-export interface TableProps extends React.HTMLAttributes<HTMLTableElement> {
-  striped?: boolean;
-  hoverable?: boolean;
-}
+import { cn } from '@/lib/utils';
 
-export const Table = React.forwardRef<HTMLTableElement, TableProps>(
-  (
-    { children, striped = false, hoverable = false, className = '', ...props },
-    ref
-  ) => {
-    return (
-      <div className="overflow-x-auto rounded-lg border border-gray-200">
-        <table
-          ref={ref}
-          className={`min-w-full divide-y divide-gray-200 ${className}`}
-          {...props}
-        >
-          {children}
-        </table>
-      </div>
-    );
-  }
-);
-
+const Table = React.forwardRef<
+  HTMLTableElement,
+  React.HTMLAttributes<HTMLTableElement>
+>(({ className, ...props }, ref) => (
+  <div className="relative w-full overflow-auto">
+    <table
+      ref={ref}
+      className={cn('w-full caption-bottom text-sm', className)}
+      {...props}
+    />
+  </div>
+));
 Table.displayName = 'Table';
 
-// Table Header Component
-export interface TableHeaderProps extends React.HTMLAttributes<HTMLTableSectionElement> {}
-
-export const TableHeader = React.forwardRef<
+const TableHeader = React.forwardRef<
   HTMLTableSectionElement,
-  TableHeaderProps
->(({ children, className = '', ...props }, ref) => {
-  return (
-    <thead ref={ref} className={`bg-gray-50 ${className}`} {...props}>
-      {children}
-    </thead>
-  );
-});
-
+  React.HTMLAttributes<HTMLTableSectionElement>
+>(({ className, ...props }, ref) => (
+  <thead ref={ref} className={cn('[&_tr]:border-b', className)} {...props} />
+));
 TableHeader.displayName = 'TableHeader';
 
-// Table Body Component
-export interface TableBodyProps extends React.HTMLAttributes<HTMLTableSectionElement> {
-  striped?: boolean;
-  hoverable?: boolean;
-}
-
-export const TableBody = React.forwardRef<
+const TableBody = React.forwardRef<
   HTMLTableSectionElement,
-  TableBodyProps
->(
-  (
-    { children, striped = false, hoverable = false, className = '', ...props },
-    ref
-  ) => {
-    const stripedClass = striped ? '[&>tr:nth-child(even)]:bg-gray-50' : '';
-    const hoverClass = hoverable ? '[&>tr]:hover:bg-gray-100' : '';
-
-    return (
-      <tbody
-        ref={ref}
-        className={`bg-white divide-y divide-gray-200 ${stripedClass} ${hoverClass} ${className}`}
-        {...props}
-      >
-        {children}
-      </tbody>
-    );
-  }
-);
-
+  React.HTMLAttributes<HTMLTableSectionElement>
+>(({ className, ...props }, ref) => (
+  <tbody
+    ref={ref}
+    className={cn('[&_tr:last-child]:border-0', className)}
+    {...props}
+  />
+));
 TableBody.displayName = 'TableBody';
 
-// Table Row Component
-export interface TableRowProps extends React.HTMLAttributes<HTMLTableRowElement> {}
+const TableFooter = React.forwardRef<
+  HTMLTableSectionElement,
+  React.HTMLAttributes<HTMLTableSectionElement>
+>(({ className, ...props }, ref) => (
+  <tfoot
+    ref={ref}
+    className={cn(
+      'border-t bg-muted/50 font-medium [&>tr]:last:border-b-0',
+      className
+    )}
+    {...props}
+  />
+));
+TableFooter.displayName = 'TableFooter';
 
-export const TableRow = React.forwardRef<HTMLTableRowElement, TableRowProps>(
-  ({ children, className = '', ...props }, ref) => {
-    return (
-      <tr ref={ref} className={`transition-colors ${className}`} {...props}>
-        {children}
-      </tr>
-    );
-  }
-);
-
+const TableRow = React.forwardRef<
+  HTMLTableRowElement,
+  React.HTMLAttributes<HTMLTableRowElement>
+>(({ className, ...props }, ref) => (
+  <tr
+    ref={ref}
+    className={cn(
+      'border-b transition-colors hover:bg-muted/50 data-[state=selected]:bg-muted',
+      className
+    )}
+    {...props}
+  />
+));
 TableRow.displayName = 'TableRow';
 
-// Table Head Cell Component
-export interface TableHeadProps extends React.ThHTMLAttributes<HTMLTableCellElement> {
-  sortable?: boolean;
-}
-
-export const TableHead = React.forwardRef<HTMLTableCellElement, TableHeadProps>(
-  ({ children, sortable = false, className = '', ...props }, ref) => {
-    const sortableClass = sortable ? 'cursor-pointer select-none' : '';
-
-    return (
-      <th
-        ref={ref}
-        className={`px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider ${sortableClass} ${className}`}
-        {...props}
-      >
-        {children}
-      </th>
-    );
-  }
-);
-
+const TableHead = React.forwardRef<
+  HTMLTableCellElement,
+  React.ThHTMLAttributes<HTMLTableCellElement>
+>(({ className, ...props }, ref) => (
+  <th
+    ref={ref}
+    className={cn(
+      'h-12 px-4 text-left align-middle font-medium text-muted-foreground [&:has([role=checkbox])]:pr-0',
+      className
+    )}
+    {...props}
+  />
+));
 TableHead.displayName = 'TableHead';
 
-// Table Cell Component
-export interface TableCellProps extends React.TdHTMLAttributes<HTMLTableCellElement> {}
-
-export const TableCell = React.forwardRef<HTMLTableCellElement, TableCellProps>(
-  ({ children, className = '', ...props }, ref) => {
-    return (
-      <td
-        ref={ref}
-        className={`px-6 py-4 whitespace-nowrap text-sm text-gray-900 ${className}`}
-        {...props}
-      >
-        {children}
-      </td>
-    );
-  }
-);
-
+const TableCell = React.forwardRef<
+  HTMLTableCellElement,
+  React.TdHTMLAttributes<HTMLTableCellElement>
+>(({ className, ...props }, ref) => (
+  <td
+    ref={ref}
+    className={cn('p-4 align-middle [&:has([role=checkbox])]:pr-0', className)}
+    {...props}
+  />
+));
 TableCell.displayName = 'TableCell';
 
-// Export all components as a namespace
-export default {
+const TableCaption = React.forwardRef<
+  HTMLTableCaptionElement,
+  React.HTMLAttributes<HTMLTableCaptionElement>
+>(({ className, ...props }, ref) => (
+  <caption
+    ref={ref}
+    className={cn('mt-4 text-sm text-muted-foreground', className)}
+    {...props}
+  />
+));
+TableCaption.displayName = 'TableCaption';
+
+export {
   Table,
   TableHeader,
   TableBody,
-  TableRow,
+  TableFooter,
   TableHead,
+  TableRow,
   TableCell,
+  TableCaption,
 };
